@@ -36,10 +36,10 @@ export default async function InvoicesPage({ searchParams }: Props) {
   const productEnabled = productId ? validateEntityProduct(session.entityId, productId) : false
 
   const invoices = productId && productEnabled
-    ? getInvoicesByStatus(session.entityId, productId, activeTab)
+    ? getInvoicesByStatus(session.entityId, productId, activeTab).map(r => ({ ...r }))
     : []
   const allowedActions = productId && productEnabled
-    ? getAllowedActions(session.entityId, productId, activeTab)
+    ? getAllowedActions(session.entityId, productId, activeTab).map(r => ({ ...r }))
     : []
 
   return (
