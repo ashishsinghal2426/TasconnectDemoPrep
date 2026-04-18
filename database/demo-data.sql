@@ -454,6 +454,21 @@ VALUES
      'FASTPARTS',2024,'SETTLED','prod-pf-dd-0001',1,'SYSTEM');
 
 -- =============================================================================
+-- 8. notifications
+--    Demo notifications for Raj Kumar (usr-fast-cp-001)
+-- =============================================================================
+INSERT OR IGNORE INTO notifications
+    (notification_id, user_id, entity_id, message, is_read, created_at, created_by_user_id)
+VALUES
+    ('notif-001', 'usr-fast-cp-001', 'ent-supp-fast-001', 'Invoice INV-2024-001 has been submitted for financing.', 0, datetime('now', '-5 minutes'), 'SYSTEM'),
+    ('notif-002', 'usr-fast-cp-001', 'ent-supp-fast-001', 'Invoice INV-2024-002 has been approved by DBS Bank.', 0, datetime('now', '-2 hours'), 'SYSTEM'),
+    ('notif-003', 'usr-fast-cp-001', 'ent-supp-fast-001', 'Early payment of MYR 45,000 has been disbursed for INV-2024-003.', 0, datetime('now', '-1 day'), 'SYSTEM'),
+    ('notif-004', 'usr-fast-cp-001', 'ent-supp-fast-001', 'Invoice INV-2024-004 has been settled in full.', 1, datetime('now', '-2 days'), 'SYSTEM'),
+    ('notif-005', 'usr-fast-cp-001', 'ent-supp-fast-001', 'Your account was accessed from a new device. If this was not you, contact support.', 0, datetime('now', '-3 days'), 'SYSTEM'),
+    ('notif-006', 'usr-fast-cp-001', 'ent-supp-fast-001', 'Program "FastParts DD Program" is now active and accepting invoices.', 1, datetime('now', '-5 days'), 'SYSTEM'),
+    ('notif-007', 'usr-fast-cp-001', 'ent-supp-fast-001', 'Your password was changed successfully.', 1, datetime('now', '-7 days'), 'SYSTEM');
+
+-- =============================================================================
 -- END OF DEMO DATA
 -- =============================================================================
 -- Entity ↔ Role ↔ User linkage summary:

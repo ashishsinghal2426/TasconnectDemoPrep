@@ -72,6 +72,13 @@ VALUES
     ('ACK2_RECEIVE',        'ACK2 Received',        'WORKFLOW',     'Second bank acknowledgement received for a program',           'ACTIVE', 'SYSTEM'),
     ('ACK3_RECEIVE',        'ACK3 Received',        'WORKFLOW',     'Third bank acknowledgement received for a program',            'ACTIVE', 'SYSTEM');
 
+INSERT OR IGNORE INTO action_codes_master (action_code, action_name, action_group, description, status, created_by_user_id) VALUES
+    ('MARK_READ',    'Mark as Read',   'NOTIFICATION', 'Mark one or more notifications as read',       'ACTIVE', 'SYSTEM'),
+    ('MARK_UNREAD',  'Mark as Unread', 'NOTIFICATION', 'Mark one or more notifications as unread',     'ACTIVE', 'SYSTEM'),
+    ('EXPORT',       'Export',         'NOTIFICATION', 'Export notification data to CSV',              'ACTIVE', 'SYSTEM'),
+    ('SELECT_ALL',   'Select All',     'NOTIFICATION', 'Select all visible rows in a list',            'ACTIVE', 'SYSTEM'),
+    ('DESELECT_ALL', 'Deselect All',   'NOTIFICATION', 'Deselect all selected rows in a list',        'ACTIVE', 'SYSTEM');
+
 -- =============================================================================
 -- 5. currencies_master
 --    ISO 4217 currencies supported on the platform

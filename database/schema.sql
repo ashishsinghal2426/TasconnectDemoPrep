@@ -1263,8 +1263,38 @@ CREATE INDEX IF NOT EXISTS idx_program_status_history_entity
 CREATE INDEX IF NOT EXISTS idx_program_status_history_to_status
     ON program_status_history (to_program_status_code, action_taken_at);
 
+-- ============================================================
+-- NOTIFICATIONS
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS notifications (
+    notification_id       TEXT        NOT NULL,
+    user_id               TEXT        NOT NULL,
+    entity_id             TEXT,
+    message               TEXT        NOT NULL,
+    data                  TEXT,
+    is_read               INTEGER     NOT NULL DEFAULT 0
+                              CHECK (is_read IN (0, 1)),
+    created_at            DATETIME    NOT NULL DEFAULT (datetime('now')),
+    created_by_user_id    TEXT        NOT NULL DEFAULT 'SYSTEM',
+    updated_at            DATETIME,
+    updated_by_user_id    TEXT,
+    deleted_at            DATETIME,
+    deleted_by_user_id    TEXT,
+    is_deleted            INTEGER     NOT NULL DEFAULT 0
+                              CHECK (is_deleted IN (0, 1)),
+    CONSTRAINT pk_notifications PRIMARY KEY (notification_id),
+    CONSTRAINT fk_notifications_user FOREIGN KEY (user_id)
+        REFERENCES driver_users (user_id),
+    CONSTRAINT fk_notifications_entity FOREIGN KEY (entity_id)
+        REFERENCES entities (entity_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_notifications_user
+    ON notifications (user_id, is_deleted, created_at);
+
 -- =============================================================================
 -- END OF SCHEMA
--- Total tables: 30
--- Total indexes: 57
+-- Total tables: 31
+-- Total indexes: 58
 -- =============================================================================
