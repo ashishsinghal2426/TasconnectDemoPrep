@@ -331,6 +331,129 @@ INSERT OR IGNORE INTO entity_users (
 );
 
 -- =============================================================================
+-- 5. entity_products
+--    Enable Dynamic Discounting for FastParts Malaysia
+-- =============================================================================
+INSERT OR IGNORE INTO entity_products (entity_id, product_id, start_date, status, created_by_user_id)
+VALUES ('ent-supp-fast-001', 'prod-pf-dd-0001', date('now'), 'ACTIVE', 'SYSTEM');
+
+-- =============================================================================
+-- 6. instrument_transition_state
+--    Allowed invoice workflow transitions for FastParts + Dynamic Discounting
+-- =============================================================================
+INSERT OR IGNORE INTO instrument_transition_state
+    (entity_id, product_id, current_instrument_status_code, next_instrument_status_code,
+     action_code, action_name, is_auto_transition, status, created_by_user_id)
+VALUES
+    ('ent-supp-fast-001','prod-pf-dd-0001','AVAILABLE_FOR_FINANCE','PENDING_APPROVAL', 'SUBMIT',  'Submit for Approval', 0,'ACTIVE','SYSTEM'),
+    ('ent-supp-fast-001','prod-pf-dd-0001','PENDING_APPROVAL',      'APPROVED',         'APPROVE', 'Approve',             0,'ACTIVE','SYSTEM'),
+    ('ent-supp-fast-001','prod-pf-dd-0001','PENDING_APPROVAL',      'AVAILABLE_FOR_FINANCE','REJECT','Reject',            0,'ACTIVE','SYSTEM'),
+    ('ent-supp-fast-001','prod-pf-dd-0001','APPROVED',              'SUBMITTED',        'SUBMIT',  'Submit to Bank',      0,'ACTIVE','SYSTEM'),
+    ('ent-supp-fast-001','prod-pf-dd-0001','SUBMITTED',             'FINANCED',         'FINANCE', 'Finance',             0,'ACTIVE','SYSTEM'),
+    ('ent-supp-fast-001','prod-pf-dd-0001','FINANCED',              'SETTLED',          'SETTLE',  'Settle',              0,'ACTIVE','SYSTEM');
+
+-- =============================================================================
+-- 7. instruments
+--    18 sample invoices — 3 per status — FastParts (supplier) → TechCorp (anchor)
+-- =============================================================================
+
+-- AVAILABLE_FOR_FINANCE (3)
+INSERT OR IGNORE INTO instruments
+    (instrument_id,instrument_type,source_document_number,entity_id,counterparty_entity_id,
+     due_date,document_date,currency_code,document_currency_amount,outstanding_amount,financed_amount,
+     company_code,fiscal_year,instrument_status_code,product_id,is_finance_eligible,created_by_user_id)
+VALUES
+    ('inv-af-001','INVOICE','INV-2024-0001','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+30 days'),date('now','-15 days'),'SGD',125000.00,125000.00,0,
+     'FASTPARTS',2024,'AVAILABLE_FOR_FINANCE','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-af-002','INVOICE','INV-2024-0002','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+45 days'),date('now','-10 days'),'USD',87500.00,87500.00,0,
+     'FASTPARTS',2024,'AVAILABLE_FOR_FINANCE','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-af-003','INVOICE','INV-2024-0003','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+60 days'),date('now','-5 days'),'MYR',210000.00,210000.00,0,
+     'FASTPARTS',2024,'AVAILABLE_FOR_FINANCE','prod-pf-dd-0001',1,'SYSTEM');
+
+-- PENDING_APPROVAL (3)
+INSERT OR IGNORE INTO instruments
+    (instrument_id,instrument_type,source_document_number,entity_id,counterparty_entity_id,
+     due_date,document_date,currency_code,document_currency_amount,outstanding_amount,financed_amount,
+     company_code,fiscal_year,instrument_status_code,product_id,is_finance_eligible,created_by_user_id)
+VALUES
+    ('inv-pa-001','INVOICE','INV-2024-0004','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+25 days'),date('now','-20 days'),'SGD',95000.00,95000.00,0,
+     'FASTPARTS',2024,'PENDING_APPROVAL','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-pa-002','INVOICE','INV-2024-0005','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+40 days'),date('now','-18 days'),'USD',63000.00,63000.00,0,
+     'FASTPARTS',2024,'PENDING_APPROVAL','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-pa-003','INVOICE','INV-2024-0006','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+55 days'),date('now','-12 days'),'MYR',185000.00,185000.00,0,
+     'FASTPARTS',2024,'PENDING_APPROVAL','prod-pf-dd-0001',1,'SYSTEM');
+
+-- APPROVED (3)
+INSERT OR IGNORE INTO instruments
+    (instrument_id,instrument_type,source_document_number,entity_id,counterparty_entity_id,
+     due_date,document_date,currency_code,document_currency_amount,outstanding_amount,financed_amount,
+     company_code,fiscal_year,instrument_status_code,product_id,is_finance_eligible,created_by_user_id)
+VALUES
+    ('inv-ap-001','INVOICE','INV-2024-0007','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+20 days'),date('now','-25 days'),'SGD',142000.00,142000.00,0,
+     'FASTPARTS',2024,'APPROVED','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-ap-002','INVOICE','INV-2024-0008','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+35 days'),date('now','-22 days'),'USD',78000.00,78000.00,0,
+     'FASTPARTS',2024,'APPROVED','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-ap-003','INVOICE','INV-2024-0009','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+50 days'),date('now','-19 days'),'MYR',320000.00,320000.00,0,
+     'FASTPARTS',2024,'APPROVED','prod-pf-dd-0001',1,'SYSTEM');
+
+-- SUBMITTED (3)
+INSERT OR IGNORE INTO instruments
+    (instrument_id,instrument_type,source_document_number,entity_id,counterparty_entity_id,
+     due_date,document_date,currency_code,document_currency_amount,outstanding_amount,financed_amount,
+     company_code,fiscal_year,instrument_status_code,product_id,is_finance_eligible,created_by_user_id)
+VALUES
+    ('inv-sb-001','INVOICE','INV-2024-0010','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+15 days'),date('now','-30 days'),'SGD',198000.00,198000.00,0,
+     'FASTPARTS',2024,'SUBMITTED','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-sb-002','INVOICE','INV-2024-0011','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+28 days'),date('now','-28 days'),'USD',55000.00,55000.00,0,
+     'FASTPARTS',2024,'SUBMITTED','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-sb-003','INVOICE','INV-2024-0012','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+42 days'),date('now','-26 days'),'MYR',275000.00,275000.00,0,
+     'FASTPARTS',2024,'SUBMITTED','prod-pf-dd-0001',1,'SYSTEM');
+
+-- FINANCED (3) — outstanding_amount = 0.00: invoice value fully advanced
+INSERT OR IGNORE INTO instruments
+    (instrument_id,instrument_type,source_document_number,entity_id,counterparty_entity_id,
+     due_date,document_date,currency_code,document_currency_amount,outstanding_amount,financed_amount,
+     company_code,fiscal_year,instrument_status_code,product_id,is_finance_eligible,created_by_user_id)
+VALUES
+    ('inv-fn-001','INVOICE','INV-2024-0013','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+10 days'),date('now','-40 days'),'SGD',115000.00,0.00,115000.00,
+     'FASTPARTS',2024,'FINANCED','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-fn-002','INVOICE','INV-2024-0014','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+18 days'),date('now','-38 days'),'USD',92000.00,0.00,92000.00,
+     'FASTPARTS',2024,'FINANCED','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-fn-003','INVOICE','INV-2024-0015','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','+22 days'),date('now','-35 days'),'MYR',430000.00,0.00,430000.00,
+     'FASTPARTS',2024,'FINANCED','prod-pf-dd-0001',1,'SYSTEM');
+
+-- SETTLED (3)
+INSERT OR IGNORE INTO instruments
+    (instrument_id,instrument_type,source_document_number,entity_id,counterparty_entity_id,
+     due_date,document_date,currency_code,document_currency_amount,outstanding_amount,financed_amount,
+     company_code,fiscal_year,instrument_status_code,product_id,is_finance_eligible,created_by_user_id)
+VALUES
+    ('inv-st-001','INVOICE','INV-2024-0016','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','-5 days'),date('now','-60 days'),'SGD',88000.00,0.00,88000.00,
+     'FASTPARTS',2024,'SETTLED','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-st-002','INVOICE','INV-2024-0017','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','-3 days'),date('now','-58 days'),'USD',67500.00,0.00,67500.00,
+     'FASTPARTS',2024,'SETTLED','prod-pf-dd-0001',1,'SYSTEM'),
+    ('inv-st-003','INVOICE','INV-2024-0018','ent-supp-fast-001','ent-anch-tech-001',
+     date('now','-1 days'),date('now','-55 days'),'MYR',165000.00,0.00,165000.00,
+     'FASTPARTS',2024,'SETTLED','prod-pf-dd-0001',1,'SYSTEM');
+
+-- =============================================================================
 -- END OF DEMO DATA
 -- =============================================================================
 -- Entity ↔ Role ↔ User linkage summary:
