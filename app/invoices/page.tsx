@@ -47,7 +47,7 @@ export default async function InvoicesPage({ searchParams }: Props) {
       <header className="bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-indigo-600 font-bold text-xl tracking-tight">TASConnect</span>
+            <span className="text-brand-600 font-bold text-xl tracking-tight">TASConnect</span>
             <span className="text-gray-300 text-lg">|</span>
             <span className="text-gray-600 text-sm font-medium">Working Capital Platform</span>
           </div>
@@ -57,7 +57,7 @@ export default async function InvoicesPage({ searchParams }: Props) {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6 flex items-center gap-2 text-sm text-gray-500">
-          <Link href="/dashboard" className="hover:text-indigo-600 transition-colors">
+          <Link href="/dashboard" className="hover:text-brand-600 transition-colors">
             Dashboard
           </Link>
           <span>›</span>

@@ -46,7 +46,7 @@ export default function ForgotPasswordForm() {
     <div className="auth-card">
       {/* Branding */}
       <div className="mb-8 text-center">
-        <h1 className="text-2xl font-bold text-indigo-600 tracking-tight">TASConnect</h1>
+        <h1 className="text-2xl font-bold text-brand-600 tracking-tight">TASConnect</h1>
         <p className="text-xs text-gray-500 mt-0.5 uppercase tracking-widest font-medium">Working Capital Platform</p>
       </div>
 

@@ -123,7 +123,7 @@ export default function LoginForm() {
       <div className="auth-card">
         {/* Branding */}
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-indigo-600 tracking-tight">TASConnect</h1>
+          <h1 className="text-2xl font-bold text-brand-600 tracking-tight">TASConnect</h1>
           <p className="text-xs text-gray-500 mt-0.5 uppercase tracking-widest font-medium">Working Capital Platform</p>
         </div>
 
@@ -291,9 +291,9 @@ export default function LoginForm() {
                 onClick={handleContinueOverride}
                 disabled={overrideLoading}
                 aria-label="Continue and end previous session"
-                className="flex-1 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white
-                           hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
-                           disabled:bg-indigo-300 disabled:cursor-not-allowed
+                className="flex-1 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white
+                           hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2
+                           disabled:bg-brand-300 disabled:cursor-not-allowed
                            flex items-center justify-center gap-2
                            transition duration-150 ease-in-out"
               >

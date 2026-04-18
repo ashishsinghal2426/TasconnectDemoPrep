@@ -133,7 +133,7 @@ export default function SignupForm() {
         </p>
         <p className="text-sm text-gray-400" role="status" aria-live="polite">
           Redirecting to login in{' '}
-          <span className="font-semibold text-indigo-600">{countdown}</span>
+          <span className="font-semibold text-brand-600">{countdown}</span>
           {countdown === 1 ? ' second' : ' seconds'}...
         </p>
         <div className="mt-6">
@@ -149,7 +149,7 @@ export default function SignupForm() {
     <div className="auth-card">
       {/* Branding */}
       <div className="mb-8 text-center">
-        <h1 className="text-2xl font-bold text-indigo-600 tracking-tight">TASConnect</h1>
+        <h1 className="text-2xl font-bold text-brand-600 tracking-tight">TASConnect</h1>
         <p className="text-xs text-gray-500 mt-0.5 uppercase tracking-widest font-medium">Working Capital Platform</p>
       </div>
 
