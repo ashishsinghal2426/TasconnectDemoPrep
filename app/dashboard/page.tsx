@@ -1,20 +1,41 @@
-'use client'
+import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
+import db from '@/lib/db'
+import { getSessionByToken } from '@/lib/session'
+import DashboardTile from '@/components/dashboard/DashboardTile'
+import LogoutButton from '@/components/dashboard/LogoutButton'
 
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+const TILES = [
+  {
+    href: '/invoices',
+    icon: '🧾',
+    title: 'Manage Invoices',
+    subtitle: 'View, approve and submit invoices for financing',
+  },
+  {
+    href: '/user-management',
+    icon: '👥',
+    title: 'User Management',
+    subtitle: 'Add and manage platform users',
+  },
+  {
+    href: '/manage-banks',
+    icon: '🏦',
+    title: 'Manage Banks',
+    subtitle: 'Configure bank accounts and relationships',
+  },
+]
 
-export default function DashboardPage() {
-  const router = useRouter()
-  const [loggingOut, setLoggingOut] = useState(false)
+export default async function DashboardPage() {
+  const cookieStore = cookies()
+  const token = cookieStore.get('tasconnect_session')?.value
+  const session = token ? getSessionByToken(token) : null
+  if (!session) redirect('/login')
 
-  async function handleLogout() {
-    setLoggingOut(true)
-    try {
-      await fetch('/api/auth/logout', { method: 'POST' })
-    } finally {
-      router.push('/login')
-    }
-  }
+  const userProfile = db
+    .prepare(`SELECT first_name FROM entity_users WHERE user_id = ? AND is_deleted = 0`)
+    .get(session.userId) as { first_name: string } | undefined
+  const displayName = userProfile?.first_name ?? session.userEmail.split('@')[0]
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -25,57 +46,20 @@ export default function DashboardPage() {
             <span className="text-gray-300 text-lg">|</span>
             <span className="text-gray-600 text-sm font-medium">Working Capital Platform</span>
           </div>
-          <button
-            onClick={handleLogout}
-            disabled={loggingOut}
-            aria-label="Log out"
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700
-                       hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
-                       disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 ease-in-out"
-          >
-            {loggingOut ? (
-              <>
-                <svg className="animate-spin h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                Signing out...
-              </>
-            ) : (
-              <>
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                Log Out
-              </>
-            )}
-          </button>
+          <LogoutButton />
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Welcome to TASConnect</h1>
-          <p className="text-gray-500 text-sm">
-            You have successfully signed in. Your dashboard is being prepared.
-          </p>
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-gray-900">Welcome back, {displayName}</h1>
+          <p className="mt-1 text-sm text-gray-500">What would you like to do today?</p>
+        </div>
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {['Early Payment Requests', 'Active Facilities', 'Pending Approvals'].map((label) => (
-              <div
-                key={label}
-                className="rounded-xl border border-gray-100 bg-indigo-50 p-6 flex flex-col gap-1"
-              >
-                <span className="text-3xl font-bold text-indigo-600">—</span>
-                <span className="text-sm font-medium text-gray-600">{label}</span>
-              </div>
-            ))}
-          </div>
-
-          <p className="mt-8 text-xs text-gray-400">
-            This is a placeholder dashboard. Full feature implementation is in progress.
-          </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          {TILES.map((tile) => (
+            <DashboardTile key={tile.href} {...tile} />
+          ))}
         </div>
       </main>
     </div>
