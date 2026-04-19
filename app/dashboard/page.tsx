@@ -26,6 +26,18 @@ const TILES = [
   },
 ]
 
+function getTilesWithNotifications(unreadCount: number) {
+  return [
+    ...TILES,
+    {
+      href: '/notifications',
+      icon: '🔔',
+      title: 'Notifications',
+      subtitle: `${unreadCount} unread`,
+    },
+  ]
+}
+
 export default async function DashboardPage() {
   const cookieStore = cookies()
   const token = cookieStore.get('tasconnect_session')?.value
@@ -36,6 +48,12 @@ export default async function DashboardPage() {
     .prepare(`SELECT first_name FROM entity_users WHERE user_id = ? AND is_deleted = 0`)
     .get(session.userId) as { first_name: string } | undefined
   const displayName = userProfile?.first_name ?? session.userEmail.split('@')[0]
+
+  const { unreadCount } = db
+    .prepare(`SELECT COUNT(*) as unreadCount FROM notifications WHERE user_id = ? AND is_read = 0 AND is_deleted = 0`)
+    .get(session.userId) as { unreadCount: number }
+
+  const tiles = getTilesWithNotifications(unreadCount)
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -56,8 +74,8 @@ export default async function DashboardPage() {
           <p className="mt-1 text-sm text-gray-500">What would you like to do today?</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {TILES.map((tile) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {tiles.map((tile) => (
             <DashboardTile key={tile.href} {...tile} />
           ))}
         </div>
