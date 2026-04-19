@@ -12,9 +12,9 @@ export default async function NotificationsPage() {
   const session = token ? getSessionByToken(token) : null
   if (!session) redirect('/login')
 
-  const notifications = (db
-    .prepare(`SELECT notification_id, message, created_at, is_read FROM notifications WHERE user_id = ? AND is_deleted = 0 ORDER BY created_at DESC`)
-    .all(session.userId) as Array<Record<string, unknown>>).map(r => ({ ...r }))
+  const notifications = db
+    .prepare(`SELECT notification_id, message, created_at, is_read FROM notifications WHERE user_id = ? AND is_deleted = 0 ORDER BY created_at DESC LIMIT 200`)
+    .all(session.userId) as Array<{ notification_id: string; message: string; created_at: string; is_read: 0 | 1 }>
 
   return (
     <div className="min-h-screen bg-gray-50">

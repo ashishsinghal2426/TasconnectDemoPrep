@@ -26,7 +26,7 @@ const TILES = [
   },
 ]
 
-function getTilesWithNotifications(unreadCount: number) {
+function buildDashboardTiles(unreadCount: number) {
   return [
     ...TILES,
     {
@@ -49,11 +49,12 @@ export default async function DashboardPage() {
     .get(session.userId) as { first_name: string } | undefined
   const displayName = userProfile?.first_name ?? session.userEmail.split('@')[0]
 
-  const { unreadCount } = db
+  const result = db
     .prepare(`SELECT COUNT(*) as unreadCount FROM notifications WHERE user_id = ? AND is_read = 0 AND is_deleted = 0`)
-    .get(session.userId) as { unreadCount: number }
+    .get(session.userId) as { unreadCount: number } | undefined
+  const unreadCount = result?.unreadCount ?? 0
 
-  const tiles = getTilesWithNotifications(unreadCount)
+  const tiles = buildDashboardTiles(unreadCount)
 
   return (
     <div className="min-h-screen bg-gray-50">
