@@ -8,11 +8,13 @@ export async function PATCH(req: NextRequest) {
     const session = token ? getSessionByToken(token) : null
     if (!session) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 })
 
-    const body = await req.json()
-    const { notificationIds, isRead } = body as {
-      notificationIds: unknown
-      isRead: unknown
+    let body: { notificationIds: unknown; isRead: unknown }
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 })
     }
+    const { notificationIds, isRead } = body
 
     if (!Array.isArray(notificationIds) || notificationIds.length === 0) {
       return NextResponse.json(

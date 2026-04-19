@@ -1,11 +1,5 @@
 {
-  "/api/auth/session/validate/route": "app/api/auth/session/validate/route.js",
-  "/api/auth/login/route": "app/api/auth/login/route.js",
-  "/api/auth/logout/route": "app/api/auth/logout/route.js",
-  "/api/auth/session/heartbeat/route": "app/api/auth/session/heartbeat/route.js",
+  "/invoices/page": "app/invoices/page.js",
   "/dashboard/page": "app/dashboard/page.js",
-  "/page": "app/page.js",
-  "/(auth)/login/page": "app/(auth)/login/page.js",
-  "/(auth)/signup/page": "app/(auth)/signup/page.js",
-  "/(auth)/forgot-password/page": "app/(auth)/forgot-password/page.js"
+  "/(auth)/login/page": "app/(auth)/login/page.js"
 }

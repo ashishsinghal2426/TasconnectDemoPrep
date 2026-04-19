@@ -1,14 +1,4 @@
-# Dashboard & Invoice Management — Design Spec
-
-**Date:** 2026-04-18  
-**Feature branch:** (to be created)  
-**Status:** Approved, ready for implementation planning
-
----
-
-## Overview
-
-After successful login, the user lands on a dashboard showing three action tiles. Clicking **Manage Invoices** navigates to an invoice management screen with status-based tabs, live data from the database, and action buttons that trigger server-side status transitions. The other two tiles (**User Management**, **Manage Banks**) navigate to placeholder pages.
+# Dashboard & Invoice Management — Design Specnavigates to an invoice management screen with status-based tabs, live data from the database, and action buttons that trigger server-side status transitions. The other two tiles (**User Management**, **Manage Banks**) navigate to placeholder pages.
 
 ---
 
@@ -204,3 +194,14 @@ The following additions are required to `database/demo-data.sql`:
 - Invoice detail / drill-down view
 - User Management and Manage Banks functional implementation
 - Program creation from approved invoices
+
+
+**Date:** 2026-04-18  
+**Feature branch:** (to be created)  
+**Status:** Approved, ready for implementation planning
+
+---
+
+## Overview
+
+After successful login, the user lands on a dashboard showing three action tiles. Clicking **Manage Invoices** 

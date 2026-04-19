@@ -10,7 +10,7 @@ interface NotificationRow {
 
 /** Escape a single CSV cell value per RFC 4180. */
 function escapeCsvValue(value: string): string {
-  if (value.includes('"') || value.includes(',') || value.includes('\n')) {
+  if (value.includes('"') || value.includes(',') || value.includes('\n') || value.includes('\r')) {
     return `"${value.replace(/"/g, '""')}"`
   }
   return value
@@ -33,15 +33,33 @@ export async function GET(req: NextRequest) {
     const session = token ? getSessionByToken(token) : null
     if (!session) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 })
 
-    const rows = db
-      .prepare(
-        `SELECT message, created_at, is_read
-         FROM   notifications
-         WHERE  user_id   = ?
-           AND  is_deleted = 0
-         ORDER  BY created_at DESC`
-      )
-      .all(session.userId) as NotificationRow[]
+    const idsParam = req.nextUrl.searchParams.get('ids')
+    const selectedIds = idsParam ? idsParam.split(',').filter(Boolean) : []
+
+    let rows: NotificationRow[]
+    if (selectedIds.length > 0) {
+      const placeholders = selectedIds.map(() => '?').join(', ')
+      rows = db
+        .prepare(
+          `SELECT message, created_at, is_read
+           FROM   notifications
+           WHERE  user_id   = ?
+             AND  notification_id IN (${placeholders})
+             AND  is_deleted = 0
+           ORDER  BY created_at DESC`
+        )
+        .all(session.userId, ...selectedIds) as NotificationRow[]
+    } else {
+      rows = db
+        .prepare(
+          `SELECT message, created_at, is_read
+           FROM   notifications
+           WHERE  user_id   = ?
+             AND  is_deleted = 0
+           ORDER  BY created_at DESC`
+        )
+        .all(session.userId) as NotificationRow[]
+    }
 
     const header = '#,Message,Date & Time,Status'
     const dataLines = rows.map((row, index) => {
@@ -56,7 +74,7 @@ export async function GET(req: NextRequest) {
 
     return new NextResponse(csvString, {
       headers: {
-        'Content-Type': 'text/csv',
+        'Content-Type': 'text/csv; charset=utf-8',
         'Content-Disposition': 'attachment; filename="notifications.csv"',
       },
     })
